@@ -29,6 +29,7 @@ input[type=email]::placeholder { text-align: right; }
 .meta span::before { margin-right: 0; margin-left: var(--s-3); }
 .tile__num { left: auto; right: var(--s-3); }
 .tile__cta::before { transform-origin: right; }
+.btn:hover .btn__dot { transform: rotate(-45deg); }
 .stage { text-align: right; }
 .slide__card { left: auto; right: var(--s-5); }
 .rail { right: auto; left: var(--s-5); }
