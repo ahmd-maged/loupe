@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loupe</title>
+<link rel="alternate" hreflang="en" href="https://loupe-one-nu.vercel.app/">
+<link rel="alternate" hreflang="ar" href="https://loupe-one-nu.vercel.app/ar/">
 <meta name="description" content="Loupe is an independent-minded magazine with practical, unhurried essays on design, technology, culture, creators and work.">
 <script>try{var t=localStorage.getItem('loupe-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -119,6 +121,7 @@ figure.wrap { margin-block: 0; }
 .btn--accent .btn__dot { background: var(--accent-ink); color: #fff; }
 .iconbtn { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border-radius: 50%; border: var(--border); background: var(--surface); color: var(--ink); text-decoration: none; flex: none; transition: background-color 0.2s, color 0.2s; }
 .iconbtn:hover { background: var(--solid); color: var(--on-solid); }
+.iconbtn.lang { font-size: 0.9375rem; font-weight: 700; text-decoration: none; }
 .iconbtn--solid { background: var(--solid); color: var(--on-solid); border-color: transparent; }
 .round { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; border: var(--border); flex: none; transition: transform var(--t) var(--spring), background-color 0.2s, color 0.2s; }
 .round--dark { background: var(--solid); color: var(--on-solid); border-color: transparent; }
@@ -882,6 +885,7 @@ const header = (active) => `
         ${NAV.map(([p, l, k]) => `<a href="${env.href(p)}"${active === k ? ' aria-current="page"' : ''}>${l}</a>`).join('')}
       </nav>
       <div class="nav__actions">
+        <a class="iconbtn lang" href="/ar/" data-lang hreflang="ar" lang="ar" aria-label="العربية">ع</a>
         <a class="iconbtn" href="${env.href('/blog/?focus=search')}" aria-label="Search articles">${icon('search')}</a>
         <button class="iconbtn" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false"><span class="theme-sun">${icon('sun')}</span><span class="theme-moon">${icon('moon')}</span></button>
         <button class="btn btn--dark nav__cta" type="button" data-subscribe><span>Subscribe</span><span class="btn__dot">${icon('arrow')}</span></button>
@@ -1103,7 +1107,8 @@ function related(post, count = 3) {
 }
 
 function share(post) {
-  const url = encodeURIComponent(SITE.url + postPath(post));
+  const link = SITE.url + '/#' + postPath(post);
+  const url = encodeURIComponent(link);
   const text = encodeURIComponent(post.title);
   const links = [
     ['X', `https://twitter.com/intent/tweet?url=${url}&text=${text}`, 'X'],
@@ -1114,7 +1119,7 @@ function share(post) {
 <div class="share">
   <p class="share__label">Share</p>
   <div class="share__row">
-    <button type="button" class="iconbtn" data-copy="${SITE.url + postPath(post)}" aria-label="Copy article link">${icon('link')}</button>
+    <button type="button" class="iconbtn" data-copy="${link}" aria-label="Copy article link">${icon('link')}</button>
     ${links.map(([n, h, g]) => `<a class="iconbtn" href="${h}" target="_blank" rel="noopener noreferrer" aria-label="Share on ${n} (opens in a new tab)"><b aria-hidden="true" data-glyph="${g}"></b></a>`).join('')}
     <a class="iconbtn" href="mailto:?subject=${text}&body=${url}" aria-label="Share by email">${icon('mail')}</a>
   </div>
@@ -1278,8 +1283,10 @@ function setMenu(open, returnFocus = false) {
 
 function initShell() {
   document.addEventListener('click', async (e) => {
-    const t = e.target.closest('[data-theme-toggle],[data-menu-toggle],[data-subscribe],[data-top],[data-anchor],[data-copy],.skip,#mobile-menu a');
+    const t = e.target.closest('[data-lang],[data-theme-toggle],[data-menu-toggle],[data-subscribe],[data-top],[data-anchor],[data-copy],.skip,#mobile-menu a');
     if (!t) return;
+    // Language switch keeps the current page: both versions use the same routes.
+    if (t.matches('[data-lang]')) { e.preventDefault(); location.href = t.getAttribute('href') + location.hash; return; }
     if (t.matches('[data-theme-toggle]')) {
       const next = currentTheme() === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = next; store.set('loupe-theme', next); syncThemeButtons();
